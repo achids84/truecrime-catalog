@@ -26,13 +26,15 @@ export function buildTrending(qualified, padSource, { min = MIN_ITEMS, max = MAX
   return { items: out.slice(0, max), padded };
 }
 
-// New: from the date-sorted pass. Release/first-air date on or before today (YYYY-MM-DD),
-// sorted by the real date descending, ties by popularity.
+// New: from the date-sorted pass. Key = item.newDate (movies: newest later US release, see
+// releasedates.js) else the release/first-air date; on or before today (YYYY-MM-DD), newest
+// first, ties by popularity. item.date (the card year) is never changed.
+export const newKey = (it) => it.newDate ?? it.date;
 export function buildNew(items, today, { max = MAX_ITEMS } = {}) {
   return dedupeByImdb(
     items
-      .filter((it) => it.date && it.date <= today)
-      .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : byPopularity(a, b))),
+      .filter((it) => newKey(it) && newKey(it) <= today)
+      .sort((a, b) => (newKey(a) < newKey(b) ? 1 : newKey(a) > newKey(b) ? -1 : byPopularity(a, b))),
   ).slice(0, max);
 }
 
@@ -50,11 +52,11 @@ export function buildRecent(items, today, { days = RECENT_DAYS, max = RECENT_MAX
   return { items: all.slice(0, max), total: all.length };
 }
 
-// How many of `items` each pass (P, New) contributed (an item in several passes counts in each);
+// How many of `items` each pass in `passSets` (P, New, and Recent or Release where given) contributed (an item in several passes counts in each);
 // genreRule = in no pass, i.e. admitted to Trending only by the genre_ids rule.
 export function contributions(items, passSets) {
-  const passes = ['P', 'New', ...(passSets.Recent ? ['Recent'] : [])];
-  const out = { P: 0, New: 0, ...(passSets.Recent ? { Recent: 0 } : {}), genreRule: 0 };
+  const passes = Object.keys(passSets);
+  const out = { ...Object.fromEntries(passes.map((k) => [k, 0])), genreRule: 0 };
   for (const it of items) {
     let any = false;
     for (const k of passes) {

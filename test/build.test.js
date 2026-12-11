@@ -42,7 +42,8 @@ test('end to end with mocked TMDB: files, counts, sorting, trending', async () =
 
   // new status fields: newest release date in New, and per catalogue pass contributions
   assert.deepEqual(status.newestNew, { movie: '2026-11-17', series: '2026-11-17' });
-  assert.deepEqual(status.contributions['movie/tc-new'], { P: 0, New: 288, genreRule: 0 });
+  assert.deepEqual(status.contributions['movie/tc-new'], { P: 0, New: 288, Release: 0, genreRule: 0 });
+  assert.deepEqual(status.movieRelease, { pool: 0, lookups: 0, lookupsFailed: 0, newerThanPrimary: 0 });
   assert.equal(status.contributions['series/tc-new'], undefined); // no series tc-new since 0.1.7
   for (const type of ['movie', 'series']) {
     assert.equal(status.contributions[`${type}/tc-popular`], undefined);
@@ -95,10 +96,10 @@ test('request budget of a cold run (empty idmap), mocked', async () => {
   const trending = count(/\/trending\//);
   const ext = count(/external_ids/);
   const tv = count(/^\/3\/tv\/\d+$/);
-  assert.deepEqual([keyword, discover, trending], [1, 116, 40]); // extras off return one empty page per set and pass: 9 movie + 21 tv
+  assert.deepEqual([keyword, discover, trending], [1, 125, 40]); // extras off return one empty page per set and pass: 9 movie + 21 tv; later-release pass off: 9 empty movie pages
   assert.equal(ext, 2 * 601 + 120); // 600 pass titles + 1 genre-rule trending title, per kind, + 120 recent-pass titles
   assert.equal(tv, 692); // one /tv/{id} per series in the union of New, P and recent pools with an IMDb id (288 + 288 + 116)
-  assert.equal(tmdbCalls.length, 2171);
+  assert.equal(tmdbCalls.length, 2180);
   // Cinemeta: one per series in the pool that is not Ended: 144 odd New ids + 116 recent-pass ids
   assert.equal(cinemetaCalls.length, 260);
   console.log(`# cold run: ${tmdbCalls.length} TMDB + ${cinemetaCalls.length} Cinemeta requests = ${keyword} keyword + ${discover} discover + ${trending} trending + ${ext} external_ids + ${tv} tv`);
@@ -206,11 +207,11 @@ test('redactor replaces the token in any string', () => {
   assert.equal(redactor('')('plain'), 'plain');
 });
 
-test('manifest version comes from package.json (0.1.7: series tabs are New episodes then Trending)', async () => {
+test('manifest version comes from package.json (0.1.8: movies in New sorted by their newest US release)', async () => {
   const p = await setup();
   await run(p, mockFetch(fakeTmdb()), { version: undefined });
   const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
   const manifest = JSON.parse(await readFile(join(p.distDir, 'manifest.json'), 'utf8'));
   assert.equal(manifest.version, pkg.version);
-  assert.equal(pkg.version, '0.1.7');
+  assert.equal(pkg.version, '0.1.8');
 });

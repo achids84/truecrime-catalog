@@ -11,6 +11,11 @@
 //   6019 new 40301..40500, recent 40601..40660; 2149 50301.., 10175 60301.., 10291 70301.., 208458 80301..,
 //   294521 smuggling (tv only) 100301.., recent 100601..
 // opts.extras (default false) turns them on; off they return nothing (= the pool main builds).
+// Movie later-release pass (release_date.gte + with_release_type, ADDON-6): off by default (one empty
+// page per query). opts.releases turns on the base query (genres 99,80): ids 3001.., 50 pages, primary
+// date 2026-03-12 (a festival premiere), popularity 50. /movie/{id}/release_dates for 3001..: a US premiere
+// on 2026-03-12 and a US TV release on 2026-11-(1 + id % 17), except 3005 (500), 3006 (premiere only),
+// 3007 (TV release outside the US), 3008 (US TV release on 2026-12-03, after TODAY).
 // Trending slot s < trendingHits is P id 300-s (genre [99]); slot trendingHits is N id 1001
 // (in the union, genre [99]); slot trendingHits+1 is id 5001 (genre [99,80], in no pass);
 // every other slot is a stranger (90000+s, genre [99,35]) that must not qualify.
@@ -69,7 +74,7 @@ function discoverItem(id, sort, lte) {
 // `opts.fail` forces every request to return that status; `failTv` does so for /tv/{id} only. `nullEvery`: ids divisible by it
 // have no IMDb id.
 export function fakeTmdb(opts = {}) {
-  const { trendingHits = 40, fail = null, keywordName = 'true crime', nullEvery = 25, failTv = null, tvDetail = null, cinemeta = null, failCinemeta = null, extras = false } = opts;
+  const { trendingHits = 40, fail = null, keywordName = 'true crime', nullEvery = 25, failTv = null, tvDetail = null, cinemeta = null, failCinemeta = null, extras = false, releases = false } = opts;
   return (u) => {
     // Cinemeta (v3-cinemeta.strem.io): /meta/series/tt<N>.json; tmdb id = N - 1000000.
     // opts.cinemeta(id) returns a videos array (default: none); opts.failCinemeta forces a status.
@@ -90,6 +95,16 @@ export function fakeTmdb(opts = {}) {
       const lte = q.get('primary_release_date.lte') ?? q.get('first_air_date.lte');
       const kw = q.get('with_keywords');
       const isB = Boolean(kw);
+      if (q.has('release_date.gte')) {
+        // later-release pass: movies only, popularity order, US, release types 2..6
+        if (!path.endsWith('/movie') || sort !== 'popularity.desc' || q.get('region') !== 'US' || q.get('with_release_type') !== '2|3|4|5|6') return jsonRes({}, 400);
+        if (!releases || kw || q.get('with_genres') !== '99,80') return { page, total_pages: 1, results: [] };
+        const results = Array.from({ length: 20 }, (_, i) => {
+          const id = pageIds(3000, page, i);
+          return { ...discoverItem(id, 'popularity.desc'), release_date: '2026-03-12', popularity: 50 };
+        });
+        return { page, total_pages: 50, results };
+      }
       const extraBase = EXTRA_BASE[kw];
       if (kw && kw !== '33722' && !extraBase) return jsonRes({}, 400); // unknown keyword
       if (extraBase) {
@@ -125,6 +140,16 @@ export function fakeTmdb(opts = {}) {
       };
     }
 
+    m = path.match(/^\/movie\/(\d+)\/release_dates$/);
+    if (m) {
+      const id = Number(m[1]);
+      if (id === 3005) return jsonRes({}, 500);
+      const us = [{ type: 1, release_date: '2026-03-12T00:00:00.000Z' }];
+      const tv = { type: 6, release_date: `2026-11-${pad(1 + (id % 17))}T00:00:00.000Z` };
+      if (id === 3007) return { id, results: [{ iso_3166_1: 'US', release_dates: us }, { iso_3166_1: 'GB', release_dates: [tv] }] };
+      if (id === 3008) return { id, results: [{ iso_3166_1: 'US', release_dates: [...us, { type: 6, release_date: '2026-12-03T00:00:00.000Z' }] }] };
+      return { id, results: [{ iso_3166_1: 'US', release_dates: id === 3006 ? us : [...us, tv] }] };
+    }
     m = path.match(/^\/(movie|tv)\/(\d+)\/external_ids$/);
     if (m) {
       const id = Number(m[2]);
