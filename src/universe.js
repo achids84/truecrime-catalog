@@ -5,7 +5,10 @@
 // Two passes (up to 10 pages each, per query):
 //   P   popularity.desc               -> Trending padding and Trending membership
 //   N   release date desc, <= today   -> the New catalogue
+// Movies also get a later-release pass (buildReleasePass) that feeds tc-ontv only.
 // kind is 'movie' or 'tv' (TMDB naming); Stremio types are mapped in meta.js.
+
+import { RELEASE_REGION, LATER_RELEASE_TYPES } from './releasedates.js';
 
 export const KEYWORD_ID = 33722;
 export const KEYWORD_NAME = 'true crime';
@@ -140,6 +143,26 @@ export async function buildRecentPass(client, today) {
     discoverPages(client, 'tv', { ...extra, with_genres: '99', with_keywords: String(KEYWORD_ID) }, MAX_RECENT_PAGES),
   ]);
   return mergeUniverse('tv', a, b);
+}
+
+// Movies only (tc-ontv): titles with a US release other than the premiere (limited, theatrical,
+// digital, physical or TV) in the last RECENT_DAYS days, by popularity, with the same genre and
+// keyword sets as the movie New pass. Feeds tc-ontv only: never tc-new, the Trending union or padding.
+export async function buildReleasePass(client, today) {
+  const extra = {
+    sort_by: 'popularity.desc',
+    region: RELEASE_REGION,
+    with_release_type: LATER_RELEASE_TYPES.join('|'),
+    'release_date.gte': daysBefore(today, RECENT_DAYS),
+    'release_date.lte': today,
+  };
+  const sets = EXTRA_KEYWORD_SETS.filter((s) => runsIn(s, 'movie', 'new'));
+  const lists = await Promise.all([
+    discoverPages(client, 'movie', { ...extra, with_genres: '99,80' }, MAX_RECENT_PAGES),
+    discoverPages(client, 'movie', { ...extra, with_genres: '99', with_keywords: String(KEYWORD_ID) }, MAX_RECENT_PAGES),
+    ...sets.map((s) => discoverPages(client, 'movie', { ...extra, with_genres: '99', with_keywords: String(s.id) }, MAX_RECENT_PAGES)),
+  ]);
+  return mergeUniverse('movie', ...lists);
 }
 
 // Union of normalized item lists by TMDB id, first occurrence wins.

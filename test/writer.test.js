@@ -28,7 +28,7 @@ test('manifest shape', () => {
   assert.equal(m.name, 'True Crime Documentaries');
   assert.deepEqual(m.resources, ['catalog']);
   assert.deepEqual(m.types, ['movie', 'series']);
-  assert.equal(m.catalogs.length, 4); // 2 movie + series tc-recent and tc-trending
+  assert.equal(m.catalogs.length, 5); // 3 movie (tc-ontv since 0.1.8) + series tc-recent and tc-trending
   assert.ok(!('addonCatalogs' in m) && !('idPrefixes' in m));
 });
 
@@ -37,7 +37,7 @@ test('no tc-popular anywhere in the manifest or the planned files', () => {
   assert.ok(!JSON.stringify(m).includes('tc-popular'));
   assert.ok(!JSON.stringify(m).toLowerCase().includes('popular'));
   assert.deepEqual(m.catalogs.map((c) => `${c.type}/${c.id}`), [
-    'movie/tc-trending', 'movie/tc-new', 'series/tc-recent', 'series/tc-trending',
+    'movie/tc-trending', 'movie/tc-new', 'movie/tc-ontv', 'series/tc-recent', 'series/tc-trending',
   ]);
   const files = plan(30);
   assert.ok([...files.keys()].every((k) => !k.includes('popular')));
@@ -48,9 +48,9 @@ test('catalogue ids, names, types and extra', () => {
   const m = buildManifest('1.0.0');
   for (const type of ['movie', 'series']) {
     const mine = m.catalogs.filter((c) => c.type === type);
-    // series: New episodes first, then Trending, no series tc-new; movies: Trending then New
-    assert.deepEqual(mine.map((c) => c.id), type === 'series' ? ['tc-recent', 'tc-trending'] : ['tc-trending', 'tc-new']);
-    assert.deepEqual(mine.map((c) => c.name), type === 'series' ? ['New episodes', 'Trending this week'] : ['Trending this week', 'New']);
+    // series: New episodes first, then Trending, no series tc-new; movies: Trending, New, then New on TV and streaming
+    assert.deepEqual(mine.map((c) => c.id), type === 'series' ? ['tc-recent', 'tc-trending'] : ['tc-trending', 'tc-new', 'tc-ontv']);
+    assert.deepEqual(mine.map((c) => c.name), type === 'series' ? ['New episodes', 'Trending this week'] : ['Trending this week', 'New', 'New on TV and streaming']);
   }
   for (const c of m.catalogs) assert.deepEqual(c.extra, [{ name: 'skip' }]); // no search, no genre
 });

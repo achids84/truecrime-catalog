@@ -5,9 +5,10 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { createClient } from './tmdb.js';
 import { loadIdMap, saveIdMap, resolveImdbIds, lookup } from './idmap.js';
-import { confirmKeyword, buildPass, buildRecentPass, buildExtraPass, buildExtraRecentPass, unionById, fetchTrending, qualifyTrending } from './universe.js';
+import { confirmKeyword, buildPass, buildRecentPass, buildExtraPass, buildExtraRecentPass, buildReleasePass, unionById, fetchTrending, qualifyTrending } from './universe.js';
 import { loadTvDates, saveTvDates, resolveTvDates, resolveCinemeta, sortKey } from './tvdates.js';
 import { createCinemeta } from './cinemeta.js';
+import { resolveReleaseDates } from './releasedates.js';
 import { buildTrending, buildNew, buildRecent, contributions } from './lists.js';
 import { toMetas, STREMIO_TYPE } from './meta.js';
 import { loadExclude, excludeKey, dropExcluded } from './exclude.js';
@@ -39,10 +40,10 @@ export async function runBuild({
   await confirmKeyword(client);
 
   const kinds = ['movie', 'tv'];
-  const passes = {}; // passes[kind] = { P, N, trending }
+  const passes = {}; // passes[kind] = { P, N, R, XP, XN, XR, M, trending }
   await Promise.all(
     kinds.map(async (kind) => {
-      const [P0, N0, trendingRaw, R0, XP0, XN0, XR0] = await Promise.all([
+      const [P0, N0, trendingRaw, R0, XP0, XN0, XR0, M0] = await Promise.all([
         buildPass(client, kind, 'popularity', today),
         buildPass(client, kind, 'new', today),
         fetchTrending(client, kind),
@@ -50,17 +51,19 @@ export async function runBuild({
         buildExtraPass(client, kind, 'popularity', today),
         buildExtraPass(client, kind, 'new', today),
         kind === 'tv' ? buildExtraRecentPass(client, today) : [],
+        kind === 'movie' ? buildReleasePass(client, today) : [],
       ]);
       // Exclusion list: applied to every pool before any list is built (padding included).
       const ex = exclude[excludeKey(kind)];
-      const [P, N, R, XP, XN, XR] = [P0, N0, R0, XP0, XN0, XR0].map((l) => dropExcluded(l, ex));
+      const [P, N, R, XP, XN, XR, M] = [P0, N0, R0, XP0, XN0, XR0, M0].map((l) => dropExcluded(l, ex));
       // R (series recent-airing pass) widens the New pool only. It stays out of the union so
       // Trending membership is exactly what it was.
       const unionIds = new Set([...P, ...N].map((it) => it.id));
       const trending = dropExcluded(qualifyTrending(kind, trendingRaw, unionIds), ex);
       // XP, XN, XR (extra keyword sets) are kept out of unionIds and out of the padding source (P),
       // so tc-trending is built from exactly the inputs main uses.
-      passes[kind] = { P, N, R, XP, XN, XR, trending };
+      // M (movie later-release pass) feeds tc-ontv only: not unionIds, padding, tc-new or tc-recent.
+      passes[kind] = { P, N, R, XP, XN, XR, M, trending };
       log(`${kind}: P ${P.length}, New ${N.length}${kind === 'tv' ? `, Recent ${R.length}` : ''}, trending qualified ${trending.length}`);
     }),
   );
@@ -68,8 +71,8 @@ export async function runBuild({
   // IMDb ids are resolved once for every distinct title in any pass or in Trending.
   const pool = {}; // pool[kind] = Map(tmdb id -> item)
   for (const kind of kinds) {
-    const { P, N, R, XP, XN, XR, trending } = passes[kind];
-    pool[kind] = new Map([...P, ...N, ...R, ...XP, ...XN, ...XR, ...trending].map((it) => [it.id, it]));
+    const { P, N, R, XP, XN, XR, M, trending } = passes[kind];
+    pool[kind] = new Map([...P, ...N, ...R, ...XP, ...XN, ...XR, ...M, ...trending].map((it) => [it.id, it]));
   }
   const idmap = await loadIdMap(idmapPath);
   const { fetched } = await resolveImdbIds(
@@ -86,6 +89,7 @@ export async function runBuild({
     recentAdded: 0, lookups: 0, lookupsFailed: 0, cinemetaRequests: 0, cinemetaFailed: 0, cinemetaBeatTmdb: 0,
     recentBeforeCap: 0, recentKeyFromFirst: 0,
   };
+  const movieOnTv = { pool: 0, lookups: 0, lookupsFailed: 0, beforeCap: 0 };
   const catalogs = {};
   const skippedNoImdb = {};
   const padded = {};
@@ -98,7 +102,7 @@ export async function runBuild({
         const imdb = lookup(idmap, kind, it.id);
         return imdb ? [{ ...it, imdb }] : [];
       });
-    const { P, N, R, XP, XN, XR, trending } = passes[kind];
+    const { P, N, R, XP, XN, XR, M, trending } = passes[kind];
     skippedNoImdb[type] = [...pool[kind].values()].filter((it) => !lookup(idmap, kind, it.id)).length;
     const trend = buildTrending(attach(trending), attach(P));
     padded[type] = trend.padded;
@@ -142,6 +146,22 @@ export async function runBuild({
       contribution[`${type}/tc-new`] = contributions(newItems, poolSets);
       catalogs[type]['tc-new'] = toMetas(newItems);
     }
+    if (kind === 'movie') {
+      // tc-ontv: the later-release pass only, keyed by the newest US release of type 2..6 on or
+      // before today, within RECENT_DAYS, newest first. Only titles with an IMDb id are looked up.
+      // A title whose lookup fails or finds no such release is left out of this build's tc-ontv.
+      const withImdb = attach(M);
+      const rel = await resolveReleaseDates(withImdb, client, today);
+      const keyed = withImdb.flatMap((it) => (rel.dates.has(it.id) ? [{ ...it, sortDate: rel.dates.get(it.id) }] : []));
+      const onTv = buildRecent(keyed, today);
+      Object.assign(movieOnTv, { pool: M.length, lookups: rel.requests, lookupsFailed: rel.failed, beforeCap: onTv.total });
+      catalogs[type]['tc-ontv'] = toMetas(onTv.items);
+      contribution[`${type}/tc-ontv`] = contributions(onTv.items, { ...poolSets, Release: new Set(M.map((it) => it.id)) });
+      log(
+        `movie: later-release pass ${M.length} titles, ${rel.requests} release date lookups (${rel.failed} failed), ` +
+          `tc-ontv ${onTv.items.length} of ${onTv.total}`,
+      );
+    }
     if (recent) {
       catalogs[type]['tc-recent'] = toMetas(recent.items);
       contribution[`${type}/tc-recent`] = contributions(recent.items, { ...poolSets, Recent: new Set([...R, ...XR].map((it) => it.id)) });
@@ -172,6 +192,7 @@ export async function runBuild({
     newestNew,
     contributions: contribution,
     seriesNew,
+    movieOnTv,
   });
   await writeDist(distDir, files);
   log(`wrote ${files.size} files to dist/`);
