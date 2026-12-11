@@ -43,12 +43,14 @@ test('new sets: with_genres=99 and the listed keyword; none in a popularity pass
   assert.ok(mine.length > 0);
   for (const u of mine) {
     assert.equal(u.searchParams.get('with_genres'), '99');
-    const popOnly = u.searchParams.get('sort_by') === 'popularity.desc' && !u.searchParams.has('air_date.gte');
+    // the series recent pass (air_date.gte) and the movie later-release pass (release_date.gte) are date-windowed
+    const popOnly = u.searchParams.get('sort_by') === 'popularity.desc' && !u.searchParams.has('air_date.gte') && !u.searchParams.has('release_date.gte');
     assert.equal(popOnly, false, 'no popularity pass');
   }
   const count = (kw, kind, pred) => mine.filter((u) => u.searchParams.get('with_keywords') === kw && u.pathname.endsWith(`/${kind}`) && pred(u)).length;
   for (const kw of newKw.slice(0, 5)) {
-    assert.equal(count(kw, 'movie', () => true), 10, `${kw} movie: New pass only, 10 pages`);
+    assert.equal(count(kw, 'movie', (u) => !u.searchParams.has('release_date.gte')), 10, `${kw} movie: New pass only, 10 pages`);
+    assert.equal(count(kw, 'movie', (u) => u.searchParams.has('release_date.gte')), 1, `${kw} movie later-release pass (one empty page in the fake)`);
     assert.equal(count(kw, 'tv', (u) => !u.searchParams.has('air_date.gte')), 10, `${kw} tv New`);
     assert.equal(count(kw, 'tv', (u) => u.searchParams.has('air_date.gte')), 3, `${kw} tv recent`);
   }

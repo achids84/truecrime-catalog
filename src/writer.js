@@ -14,7 +14,10 @@ export const CATALOGS = [
 // Series only, listed first. Not part of the 20-item failure rule (it may legitimately be short).
 // Since 0.1.7 the Series tab is [tc-recent, tc-trending]; there is no series tc-new output.
 export const RECENT_CATALOG = { id: 'tc-recent', name: 'New episodes' };
-export const catalogsFor = (type) => (type === 'series' ? [RECENT_CATALOG, CATALOGS[0]] : CATALOGS);
+// Movies only, listed last (since 0.1.8). Titles with a US TV, streaming or other later release in
+// the last RECENT_DAYS days, by that date. Not part of the 20-item failure rule either.
+export const ONTV_CATALOG = { id: 'tc-ontv', name: 'New on TV and streaming' };
+export const catalogsFor = (type) => (type === 'series' ? [RECENT_CATALOG, CATALOGS[0]] : [...CATALOGS, ONTV_CATALOG]);
 // Catalogues that must reach MIN_ITEMS.
 const REQUIRED = { movie: ['tc-trending', 'tc-new'], series: ['tc-trending'] };
 export const TMDB_ATTRIBUTION =
@@ -56,10 +59,10 @@ export function assertMinimums(catalogs, min = MIN_ITEMS) {
 // newestNew: newest release date in New, per type. contributions: per catalogue, how many
 // of its items each discover pass contributed (P = popularity pass, New; an item in
 // several passes counts in each; genreRule = in no pass, admitted to Trending by genre_ids).
-export function buildStatus({ builtAt, catalogs, skippedNoImdb, padded, newestNew, contributions, seriesNew }) {
+export function buildStatus({ builtAt, catalogs, skippedNoImdb, padded, newestNew, contributions, seriesNew, movieOnTv }) {
   const counts = {};
   for (const type of TYPES) for (const c of catalogsFor(type)) if (catalogs[type][c.id]) counts[`${type}/${c.id}`] = catalogs[type][c.id].length;
-  return { builtAt, counts, skippedNoImdb, padded, newestNew, contributions, ...(seriesNew ? { seriesNew } : {}) };
+  return { builtAt, counts, skippedNoImdb, padded, newestNew, contributions, ...(seriesNew ? { seriesNew } : {}), ...(movieOnTv ? { movieOnTv } : {}) };
 }
 
 export function renderIndexHtml() {
@@ -81,7 +84,7 @@ export function renderIndexHtml() {
 </head>
 <body>
 <h1>True Crime Documentaries</h1>
-<p>A Stremio addon with true crime documentaries, as movies and series. Movies have Trending this week and New; series have New episodes and Trending this week.</p>
+<p>A Stremio addon with true crime documentaries, as movies and series. Movies have Trending this week, New, and New on TV and streaming; series have New episodes and Trending this week.</p>
 <p><a class="btn" id="install" href="#">Install in Stremio</a></p>
 <p>Or paste this manifest URL into Stremio's addon search box:<br><code id="url"></code></p>
 <script>
@@ -96,16 +99,16 @@ export function renderIndexHtml() {
 }
 
 // Pure: returns Map<relativePath, string> for everything that goes into dist/.
-export function planOutput({ version, builtAt, catalogs, skippedNoImdb, padded, newestNew, contributions, seriesNew }) {
+export function planOutput({ version, builtAt, catalogs, skippedNoImdb, padded, newestNew, contributions, seriesNew, movieOnTv }) {
   const files = new Map();
   const json = (v) => JSON.stringify(v) + '\n';
   files.set('manifest.json', json(buildManifest(version)));
   files.set('index.html', renderIndexHtml());
-  files.set('status.json', JSON.stringify(buildStatus({ builtAt, catalogs, skippedNoImdb, padded, newestNew, contributions, seriesNew }), null, 2) + '\n');
+  files.set('status.json', JSON.stringify(buildStatus({ builtAt, catalogs, skippedNoImdb, padded, newestNew, contributions, seriesNew, movieOnTv }), null, 2) + '\n');
   for (const type of TYPES) {
     for (const c of catalogsFor(type)) {
       const all = catalogs[type][c.id];
-      if (!all) continue; // tc-recent is built for series by the build; pure callers may omit it
+      if (!all) continue; // tc-recent and tc-ontv are built by the build; pure callers may omit them
       // Base file is always written (the first PAGE_SIZE titles). Then one page per skip that
       // is a multiple of SKIP_STEP and below the list size, so apps whose rail holds a count
       // that is not a multiple of PAGE_SIZE (GameDay: 30, 130, 230) still hit a file.

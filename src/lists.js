@@ -52,9 +52,10 @@ export function buildRecent(items, today, { days = RECENT_DAYS, max = RECENT_MAX
 
 // How many of `items` each pass (P, New) contributed (an item in several passes counts in each);
 // genreRule = in no pass, i.e. admitted to Trending only by the genre_ids rule.
+// Any extra pass (Recent, Release) is counted the same way, in the order passSets lists it.
 export function contributions(items, passSets) {
-  const passes = ['P', 'New', ...(passSets.Recent ? ['Recent'] : [])];
-  const out = { P: 0, New: 0, ...(passSets.Recent ? { Recent: 0 } : {}), genreRule: 0 };
+  const passes = Object.keys(passSets);
+  const out = { ...Object.fromEntries(passes.map((k) => [k, 0])), genreRule: 0 };
   for (const it of items) {
     let any = false;
     for (const k of passes) {
