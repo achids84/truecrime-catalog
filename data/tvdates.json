@@ -401,9 +401,9 @@
     "first_air_date": "2008-09-20",
     "last_air_date": "2024-11-04",
     "status": "Returning Series",
-    "checkedAt": "2026-12-17",
+    "checkedAt": "2026-12-19",
     "cinemeta_last": "2024-11-04",
-    "cinemetaCheckedAt": "2026-12-17"
+    "cinemetaCheckedAt": "2026-12-19"
   },
   "55412": {
     "first_air_date": "2012-06-25",
@@ -1047,9 +1047,9 @@
     "first_air_date": "2018-06-03",
     "last_air_date": "2026-03-28",
     "status": "Returning Series",
-    "checkedAt": "2026-12-15",
+    "checkedAt": "2026-12-19",
     "cinemeta_last": "2026-03-29",
-    "cinemetaCheckedAt": "2026-12-15"
+    "cinemetaCheckedAt": "2026-12-19"
   },
   "81337": {
     "first_air_date": "2018-05-29",
@@ -1484,6 +1484,12 @@
     "last_air_date": "2020-01-31",
     "status": "Ended",
     "checkedAt": "2026-11-17"
+  },
+  "98534": {
+    "first_air_date": "2014-12-02",
+    "last_air_date": "2016-02-25",
+    "status": "Ended",
+    "checkedAt": "2026-12-19"
   },
   "98698": {
     "first_air_date": "2018-12-07",
@@ -2731,6 +2737,12 @@
     "cinemeta_last": "2026-11-19",
     "cinemetaCheckedAt": "2026-12-19"
   },
+  "206818": {
+    "first_air_date": "2022-09-05",
+    "last_air_date": "2022-09-05",
+    "status": "Ended",
+    "checkedAt": "2026-12-19"
+  },
   "207517": {
     "first_air_date": "2024-11-26",
     "last_air_date": "2024-11-26",
@@ -2876,7 +2888,7 @@
     "last_air_date": "2026-12-03",
     "status": "Returning Series",
     "checkedAt": "2026-12-19",
-    "cinemeta_last": "2025-12-31",
+    "cinemeta_last": "2026-12-03",
     "cinemetaCheckedAt": "2026-12-19"
   },
   "215795": {
@@ -5044,7 +5056,7 @@
     "last_air_date": "2026-09-13",
     "status": "Returning Series",
     "checkedAt": "2026-12-19",
-    "cinemeta_last": "2026-09-13",
+    "cinemeta_last": "2026-04-20",
     "cinemetaCheckedAt": "2026-12-19"
   },
   "320673": {
@@ -5532,7 +5544,7 @@
   "340816": {
     "first_air_date": "2026-11-12",
     "last_air_date": "2026-11-12",
-    "status": "Returning Series",
+    "status": "Ended",
     "checkedAt": "2026-12-19",
     "cinemeta_last": "2026-11-12",
     "cinemetaCheckedAt": "2026-12-19"
