@@ -647,6 +647,12 @@
     "cinemeta_last": "2021-03-08",
     "cinemetaCheckedAt": "2026-12-21"
   },
+  "66143": {
+    "first_air_date": "2016-03-14",
+    "last_air_date": "2016-04-18",
+    "status": "Ended",
+    "checkedAt": "2026-12-21"
+  },
   "66737": {
     "first_air_date": "2016-06-11",
     "last_air_date": "2016-07-30",
@@ -1666,6 +1672,12 @@
     "checkedAt": "2026-12-21",
     "cinemeta_last": "2026-11-17",
     "cinemetaCheckedAt": "2026-12-21"
+  },
+  "102767": {
+    "first_air_date": "2020-04-27",
+    "last_air_date": "2020-06-08",
+    "status": "Ended",
+    "checkedAt": "2026-12-21"
   },
   "102831": {
     "first_air_date": "2020-07-31",
@@ -2833,6 +2845,12 @@
     "status": "Ended",
     "checkedAt": "2026-12-11"
   },
+  "213345": {
+    "first_air_date": "2022-10-28",
+    "last_air_date": "2022-10-28",
+    "status": "Ended",
+    "checkedAt": "2026-12-21"
+  },
   "213473": {
     "first_air_date": "2020-09-27",
     "last_air_date": "2020-09-30",
@@ -2876,6 +2894,12 @@
     "last_air_date": "2022-12-07",
     "status": "Ended",
     "checkedAt": "2026-12-13"
+  },
+  "215069": {
+    "first_air_date": "2022-11-24",
+    "last_air_date": "2022-11-24",
+    "status": "Ended",
+    "checkedAt": "2026-12-21"
   },
   "215160": {
     "first_air_date": "2022-11-22",
@@ -3402,7 +3426,7 @@
     "last_air_date": "2026-10-22",
     "status": "Returning Series",
     "checkedAt": "2026-12-21",
-    "cinemeta_last": "2026-12-10",
+    "cinemeta_last": "2026-12-17",
     "cinemetaCheckedAt": "2026-12-21"
   },
   "244616": {
@@ -5226,7 +5250,7 @@
     "last_air_date": "2026-10-23",
     "status": "Returning Series",
     "checkedAt": "2026-12-21",
-    "cinemeta_last": "2026-12-11",
+    "cinemeta_last": "2026-12-20",
     "cinemetaCheckedAt": "2026-12-21"
   },
   "328125": {
@@ -5616,6 +5640,14 @@
     "checkedAt": "2026-12-10",
     "cinemeta_last": null,
     "cinemetaCheckedAt": "2026-12-10"
+  },
+  "344413": {
+    "first_air_date": "2027-01-06",
+    "last_air_date": null,
+    "status": "In Production",
+    "checkedAt": "2026-12-21",
+    "cinemeta_last": null,
+    "cinemetaCheckedAt": "2026-12-21"
   },
   "345210": {
     "first_air_date": "2026-12-09",
