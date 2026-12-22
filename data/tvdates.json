@@ -957,7 +957,7 @@
   },
   "76475": {
     "first_air_date": "2009-10-01",
-    "last_air_date": "2026-10-22",
+    "last_air_date": "2026-10-27",
     "status": "Returning Series",
     "checkedAt": "2026-12-22",
     "cinemeta_last": "2026-10-27",
@@ -2746,7 +2746,7 @@
     "last_air_date": "2026-12-03",
     "status": "Returning Series",
     "checkedAt": "2026-12-22",
-    "cinemeta_last": "2026-11-19",
+    "cinemeta_last": "2026-12-03",
     "cinemetaCheckedAt": "2026-12-22"
   },
   "206818": {
@@ -3426,7 +3426,7 @@
     "last_air_date": "2026-10-22",
     "status": "Returning Series",
     "checkedAt": "2026-12-22",
-    "cinemeta_last": "2026-12-10",
+    "cinemeta_last": "2026-12-17",
     "cinemetaCheckedAt": "2026-12-22"
   },
   "244027": {
@@ -5086,7 +5086,7 @@
     "last_air_date": "2026-09-13",
     "status": "Returning Series",
     "checkedAt": "2026-12-22",
-    "cinemeta_last": "2026-04-20",
+    "cinemeta_last": "2026-09-13",
     "cinemetaCheckedAt": "2026-12-22"
   },
   "320673": {
@@ -5256,7 +5256,7 @@
     "last_air_date": "2026-10-23",
     "status": "Returning Series",
     "checkedAt": "2026-12-22",
-    "cinemeta_last": "2026-12-11",
+    "cinemeta_last": "2026-12-04",
     "cinemetaCheckedAt": "2026-12-22"
   },
   "328125": {
@@ -5532,7 +5532,7 @@
     "last_air_date": "2026-10-26",
     "status": "Returning Series",
     "checkedAt": "2026-12-22",
-    "cinemeta_last": "2026-11-02",
+    "cinemeta_last": null,
     "cinemetaCheckedAt": "2026-12-22"
   },
   "340276": {
@@ -5662,5 +5662,11 @@
     "checkedAt": "2026-12-10",
     "cinemeta_last": null,
     "cinemetaCheckedAt": "2026-12-10"
+  },
+  "346243": {
+    "first_air_date": "2026-12-18",
+    "last_air_date": "2026-12-18",
+    "status": "Ended",
+    "checkedAt": "2026-12-22"
   }
 }
