@@ -2780,7 +2780,7 @@
     "last_air_date": "2026-12-03",
     "status": "Returning Series",
     "checkedAt": "2026-12-24",
-    "cinemeta_last": "2026-11-19",
+    "cinemeta_last": "2026-12-03",
     "cinemetaCheckedAt": "2026-12-24"
   },
   "206818": {
@@ -5558,7 +5558,7 @@
     "last_air_date": "2026-11-22",
     "status": "Returning Series",
     "checkedAt": "2026-12-24",
-    "cinemeta_last": "2026-12-13",
+    "cinemeta_last": "2026-12-20",
     "cinemetaCheckedAt": "2026-12-24"
   },
   "339934": {
@@ -5676,7 +5676,7 @@
   "342644": {
     "first_air_date": "2026-12-03",
     "last_air_date": "2026-12-17",
-    "status": "Returning Series",
+    "status": "Ended",
     "checkedAt": "2026-12-24",
     "cinemeta_last": "2026-12-24",
     "cinemetaCheckedAt": "2026-12-24"
